@@ -1,274 +1,308 @@
-# Nexus - Framework-Agnostic PHP Packages for ERP Systems
+# Nexus\Backoffice
 
-Nexus is a **package-only monorepo** containing 50+ atomic, reusable PHP packages for building Enterprise Resource Planning (ERP) systems. Each package is framework-agnostic, making them usable with Laravel, Symfony, Slim, or any other PHP framework.
+Framework-agnostic company structure, offices, departments, and staff organizational units management package for Nexus ERP.
 
-## 📖 The Philosophy: "Pure Business Logic, Framework Independent"
+## Overview
 
-The core philosophy of Nexus is **Framework Agnosticism**. Business logic should be portable and reusable across different frameworks and applications.
+The Backoffice package provides a comprehensive organizational structure management system for companies, including:
 
-- **🎯 Pure Business Logic**: Packages contain only business rules and domain logic
-- **🔌 Interface-Driven**: All external dependencies defined as contracts
-- **📦 Atomic & Publishable**: Each package can be published independently to Packagist
-- **🧪 Testable**: Pure PHP logic with mockable dependencies
-- **🌍 Framework-Agnostic**: Works with Laravel, Symfony, or any PHP framework
+- **Company Hierarchy**: Multi-level parent-child company relationships for holding structures
+- **Office Management**: Physical location management with types (head office, branch, regional, satellite, virtual)
+- **Department Structure**: Hierarchical departmental organization independent of physical locations
+- **Staff Management**: Comprehensive employee data and assignment tracking
+- **Unit/Matrix Organization**: Cross-functional teams that transcend traditional hierarchy boundaries
+- **Transfer Management**: Staff transfer workflows with approval and effective date scheduling
+- **Organizational Charts**: Generation and visualization of organizational structures
+- **Reporting**: Headcount, turnover, span of control, and vacancy reports
 
-## 🏗️ Architecture
+## Architecture
 
-### 📦 Atomic Packages
+This package follows the **Nexus Architecture Principle**: "Logic in Packages, Implementation in Applications."
 
-All packages in `packages/` are self-contained units of functionality designed to be:
+### Package Layer (Pure PHP)
+- **Framework-agnostic**: No Laravel dependencies
+- **Business Logic**: All organizational management rules and workflows
+- **Interfaces**: Defines data structures and persistence contracts
+- **Value Objects**: Immutable domain objects (CompanyStatus, OfficeType, StaffType, etc.)
+- **Services**: BackofficeManager, TransferManager for orchestration
 
-- **Framework-Agnostic:** Pure PHP 8.3+ logic with no framework dependencies
-- **Persistence-Agnostic:** No migrations or models - data access defined via interfaces
-- **Publishable:** Each package can be published independently to Packagist
-- **Contract-Driven:** All external dependencies injected as interfaces
-- **Stateless:** Long-term state externalized via storage interfaces
+### Application Layer (Laravel/Atomy)
+- **Eloquent Models**: Company, Office, Department, Staff, Unit, Transfer
 
-## 📦 Available Packages (51 packages)
+### Architectural Compliance (v1.1+)
 
-### Core Infrastructure (8 packages)
-- **`Nexus\Tenant`** - Multi-tenancy context and isolation engine
-- **`Nexus\Setting`** - Global and tenant-specific configuration management
-- **`Nexus\Sequencing`** - Auto-numbering with atomic counter management
-- **`Nexus\Period`** - Fiscal period management and transaction validation
-- **`Nexus\AuditLogger`** - Timeline feeds and audit trails
-- **`Nexus\EventStream`** - Event sourcing for critical domains (Finance GL, Inventory)
-- **`Nexus\Uom`** - Unit of measurement management and conversion
-- **`Nexus\Monitoring`** - Observability with telemetry, health checks, alerting, SLO tracking
+As of **v1.1.0**, this package has been refactored to achieve **95%+ architectural compliance** with strict adherence to:
 
-### Identity & Security (3 packages)
-- **`Nexus\Identity`** - Authentication, RBAC, MFA, session/token management
-- **`Nexus\Crypto`** - Cryptographic operations and key management
-- **`Nexus\Audit`** - Advanced audit capabilities (extends AuditLogger)
+- **Interface Segregation Principle (ISP)**: Repository interfaces split into focused contracts
+  - `*PersistenceInterface` - Write operations (save, update, delete)
+  - `*QueryInterface` - Read operations (findById, getByX, etc.)
+  - `*ValidationInterface` - Business rule validation (exists checks, constraints)
 
-### Finance & Accounting (7 packages)
-- **`Nexus\Finance`** - General ledger, journal entries, double-entry bookkeeping
-- **`Nexus\Accounting`** - Financial statements, period close, consolidation
-- **`Nexus\Receivable`** - Customer invoicing, collections, credit control
-- **`Nexus\Payable`** - Vendor bills, payment processing, 3-way matching
-- **`Nexus\CashManagement`** - Bank reconciliation, cash flow forecasting
-- **`Nexus\Budget`** - Budget planning and variance tracking
-- **`Nexus\Assets`** - Fixed asset management, depreciation
-- **`Nexus\Currency`** - Multi-currency management and exchange rates
+- **CQRS (Command Query Responsibility Segregation)**: Clear separation between commands (writes) and queries (reads)
 
-### Sales & Operations (6 packages)
-- **`Nexus\Sales`** - Quotation-to-order lifecycle, pricing engine
-- **`Nexus\Inventory`** - Stock management with lot/serial tracking
-- **`Nexus\Warehouse`** - Warehouse operations and bin management
-- **`Nexus\Procurement`** - Purchase requisitions, POs, goods receipt
-- **`Nexus\Manufacturing`** - Bill of materials, work orders, MRP
-- **`Nexus\Product`** - Product catalog, pricing, categorization
+- **Stateless Architecture**: All service classes are `final readonly` with injected dependencies
 
-### Human Resources (3 packages)
-- **`Nexus\Hrm`** - Leave, attendance, performance reviews
-- **`Nexus\Payroll`** - Payroll processing framework
-- **`Nexus\PayrollMysStatutory`** - Malaysian statutory calculations (EPF, SOCSO, PCB)
+- **Domain Services**: Business logic extracted from repositories into dedicated services:
+  - `CompanyHierarchyService` - Company relationship logic
+  - `DepartmentHierarchyService` - Department tree operations
+  - `OfficeHierarchyService` - Office management logic
+  - `StaffAssignmentService` - Staff hierarchy and reporting lines
+  - `UnitManagementService` - Unit membership management
 
-### Customer & Partner Management (4 packages)
-- **`Nexus\Party`** - Customers, vendors, employees, contacts
-- **`Nexus\Crm`** - Leads, opportunities, sales pipeline
-- **`Nexus\Marketing`** - Campaigns, A/B testing, GDPR compliance
-- **`Nexus\FieldService`** - Work orders, technicians, service contracts
+**Migration Path**: Legacy repository interfaces (`CompanyRepositoryInterface`, etc.) remain for backward compatibility but are deprecated. They now extend the segregated interfaces. See deprecation notices in interface docblocks for migration guidance. Legacy interfaces will be removed in v2.0.
+- **Repository Implementations**: Concrete persistence implementations
+- **Database Migrations**: Schema definitions
+- **Service Provider**: IoC container bindings
 
-### Integration & Automation (7 packages)
-- **`Nexus\Connector`** - Integration hub with circuit breaker, OAuth
-- **`Nexus\Workflow`** - Process automation, state machines
-- **`Nexus\Notifier`** - Multi-channel notifications (email, SMS, push, in-app)
-- **`Nexus\Scheduler`** - Task scheduling and job management
-- **`Nexus\DataProcessor`** - OCR, ETL interfaces (interface-only package)
-- **`Nexus\Intelligence`** - AI-assisted automation and predictions
-- **`Nexus\Geo`** - Geocoding, geofencing, routing
-- **`Nexus\Routing`** - Route optimization and caching
-
-### Reporting & Data (5 packages)
-- **`Nexus\Reporting`** - Report definition and execution engine
-- **`Nexus\Export`** - Multi-format export (PDF, Excel, CSV, JSON)
-- **`Nexus\Import`** - Data import with validation and transformation
-- **`Nexus\Analytics`** - Business intelligence, predictive models
-- **`Nexus\Document`** - Document management with versioning
-
-### Compliance & Governance (4 packages)
-- **`Nexus\Compliance`** - Process enforcement, operational compliance
-- **`Nexus\Statutory`** - Reporting compliance, statutory filing
-- **`Nexus\Backoffice`** - Company structure, offices, departments
-- **`Nexus\OrgStructure`** - Organizational hierarchy management
-
-### Support & Utilities (3 packages)
-- **`Nexus\Storage`** - File storage abstraction layer
-- **`Nexus\ProjectManagement`** - Projects, tasks, timesheets, milestones
-- **`Nexus\FeatureFlags`** - Feature flag management
-
-## 🛠️ Getting Started
-
-### Prerequisites
-- PHP 8.3+
-- Composer
-
-### Installation
-
-1. **Clone the repository:**
-   ```bash
-   git clone <repository-url> nexus
-   cd nexus
-   ```
-
-2. **Install Dependencies:**
-   ```bash
-   composer install
-   ```
-
-3. **Explore Packages:**
-   ```bash
-   # Browse available packages
-   ls packages/
-   
-   # Read package documentation
-   cat packages/Tenant/README.md
-   cat packages/Finance/README.md
-   ```
-
-## 📚 Usage
-
-### Installing a Package
-
-Each package can be installed independently in your PHP application:
+## Installation
 
 ```bash
-# In your Laravel, Symfony, or other PHP application
-composer require nexus/tenant
-composer require nexus/finance
-composer require nexus/receivable
+composer require nexus/backoffice:"*@dev"
 ```
 
-### Implementing Package Contracts
+## Key Features
 
-Packages define interfaces, your application provides implementations:
+### Company Management
+- Multi-level company hierarchies (holding companies, subsidiaries)
+- Company registration details (number, date, jurisdiction)
+- Status tracking (active, inactive, suspended, dissolved)
+- Financial year and metadata management
+
+### Office Management
+- Office types: head office, branch, regional, satellite, virtual
+- Location data: address, country, postal code, timezone
+- Contact details: phone, email, fax
+- Operating hours and capacity tracking
+
+### Department Management
+- Hierarchical department structure up to 8 levels deep
+- Department types: functional, divisional, matrix, project-based
+- Cost center and budget allocation tracking
+- Department head (manager) assignment
+
+### Staff Management
+- Comprehensive staff profiles with personal and employment details
+- Staff types: permanent, contract, temporary, intern, consultant
+- Status tracking: active, inactive, on leave, terminated
+- Multiple department assignments with different roles
+- Supervisor-subordinate relationships
+- Skills, competencies, qualifications tracking
+
+### Unit/Matrix Organization
+- Cross-functional teams spanning departments and offices
+- Unit types: project team, committee, task force, working group, CoE
+- Member roles: leader, member, secretary, advisor
+- Temporary units with start and end dates
+
+### Transfer Management
+- Transfer types: promotion, lateral move, demotion, relocation
+- Multi-level approval workflows
+- Effective date scheduling (future or within 30 days past)
+- Transfer history and rollback support
+
+### Reporting & Analytics
+- Organizational charts (hierarchical tree, matrix view, circle pack)
+- Headcount reports by company, office, department, type, status
+- Turnover and retention metrics
+- Span of control reports
+- Vacancy reports
+
+## Usage
+
+### Basic Company Setup
 
 ```php
-// Package defines the interface
-namespace Nexus\Tenant\Contracts;
+use Nexus\Backoffice\Services\BackofficeManager;
 
-interface TenantRepositoryInterface
-{
-    public function findById(string $id): ?TenantInterface;
-    public function save(TenantInterface $tenant): void;
-}
+$manager = app(BackofficeManager::class);
 
-// Your Laravel application implements it
-namespace App\Repositories;
+// Create a company
+$company = $manager->createCompany([
+    'code' => 'ABC',
+    'name' => 'ABC Corporation',
+    'registration_number' => '123456789',
+    'registration_date' => '2020-01-01',
+    'status' => 'active',
+]);
 
-use Nexus\Tenant\Contracts\TenantRepositoryInterface;
-use Nexus\Tenant\Contracts\TenantInterface;
-use App\Models\Tenant;
+// Add head office
+$office = $manager->createOffice([
+    'company_id' => $company->getId(),
+    'code' => 'HQ',
+    'name' => 'Head Office',
+    'type' => 'head_office',
+    'address_line1' => '123 Main Street',
+    'city' => 'Kuala Lumpur',
+    'country' => 'Malaysia',
+    'postal_code' => '50000',
+]);
 
-final class EloquentTenantRepository implements TenantRepositoryInterface
-{
-    public function findById(string $id): ?TenantInterface
-    {
-        return Tenant::find($id);
-    }
-    
-    public function save(TenantInterface $tenant): void
-    {
-        Tenant::updateOrCreate(['id' => $tenant->getId()], [
-            'name' => $tenant->getName(),
-            'status' => $tenant->getStatus()->value,
-        ]);
-    }
-}
+// Create department
+$department = $manager->createDepartment([
+    'company_id' => $company->getId(),
+    'code' => 'IT',
+    'name' => 'Information Technology',
+    'type' => 'functional',
+]);
 
-// Bind in service provider
-$this->app->bind(
-    TenantRepositoryInterface::class,
-    EloquentTenantRepository::class
+// Onboard staff
+$staff = $manager->createStaff([
+    'employee_id' => 'EMP001',
+    'first_name' => 'John',
+    'last_name' => 'Doe',
+    'email' => 'john.doe@abc.com',
+    'hire_date' => '2024-01-01',
+    'type' => 'permanent',
+    'status' => 'active',
+]);
+
+// Assign staff to department
+$manager->assignStaffToDepartment(
+    $staff->getId(),
+    $department->getId(),
+    'Software Engineer',
+    true // is_primary
 );
 ```
 
-### Using Package Services
+### Transfer Management
 
 ```php
-use Nexus\Tenant\Contracts\TenantContextInterface;
-use Nexus\Finance\Contracts\GeneralLedgerManagerInterface;
+use Nexus\Backoffice\Services\TransferManager;
 
-class InvoiceController
-{
-    public function __construct(
-        private readonly TenantContextInterface $tenantContext,
-        private readonly GeneralLedgerManagerInterface $glManager
-    ) {}
-    
-    public function store(Request $request)
-    {
-        $tenantId = $this->tenantContext->getCurrentTenantId();
-        
-        // Use package business logic
-        $this->glManager->postJournalEntry($journalEntry);
-    }
-}
+$transferManager = app(TransferManager::class);
+
+// Create transfer request
+$transfer = $transferManager->createTransferRequest([
+    'staff_id' => $staff->getId(),
+    'from_department_id' => $currentDepartment->getId(),
+    'to_department_id' => $newDepartment->getId(),
+    'transfer_type' => 'promotion',
+    'effective_date' => '2024-06-01',
+    'reason' => 'Promotion to Senior Developer',
+]);
+
+// Approve transfer
+$transferManager->approveTransfer(
+    $transfer->getId(),
+    $approverId,
+    'Approved for promotion'
+);
 ```
 
-## 🏛️ Architectural Principles
+### Organizational Chart
 
-### 1. Framework Agnosticism
-- No Laravel, Symfony, or framework-specific code in packages
-- Use PSR interfaces (`psr/log`, `psr/http-client`, `psr/cache`)
-- All framework integration happens in consuming applications
+```php
+// Generate organizational chart
+$orgChart = $manager->generateOrganizationalChart(
+    $company->getId(),
+    'hierarchical_tree'
+);
 
-### 2. Contract-Driven Design
-- Packages define needs via interfaces
-- Consuming applications provide implementations
-- Dependency injection for all external dependencies
+// Export to JSON
+$json = $manager->exportOrganizationalChart(
+    $orgChart,
+    'json'
+);
+```
 
-### 3. Stateless Design
-- No session state in package classes
-- Long-term state externalized via storage interfaces
-- Horizontally scalable by design
+## Business Rules
 
-### 4. Modern PHP Standards
-- PHP 8.3+ with strict types
-- Constructor property promotion
-- Readonly properties for dependencies
-- Native enums for fixed value sets
-- Match expressions over switch statements
+### Company Rules
+- Company codes must be unique across the system
+- Company registration number must be unique when provided
+- Parent company relationship cannot create circular references
+- Inactive companies cannot have new staff assignments
+- Parent company must be active to have active children
 
-## 📖 Documentation
+### Office Rules
+- Office codes must be unique within the same company
+- Office hierarchy cannot exceed company boundaries
+- Only one head office per company
+- Office cannot be deleted if it has active staff assignments
+- Office address must include country and postal code
 
-- **[ARCHITECTURE.md](ARCHITECTURE.md)** - Architectural guidelines and rules
-- **[docs/NEXUS_PACKAGES_REFERENCE.md](docs/NEXUS_PACKAGES_REFERENCE.md)** - Complete package capabilities reference
-- **[.github/copilot-instructions.md](.github/copilot-instructions.md)** - Development guidelines
-- **Package READMEs** - Individual package documentation (e.g., `packages/Finance/README.md`)
+### Department Rules
+- Department codes must be unique within the same parent department
+- Department hierarchy is independent of office structure
+- Department cannot be deleted if it has active staff or sub-departments
+- Department hierarchy depth recommended maximum is 8 levels
+- Cost center code must be unique within company when provided
 
-## 🤝 Contributing
+### Staff Rules
+- Staff employee ID must be unique across entire system
+- Staff codes must be unique system-wide
+- Staff email address must be unique within company when provided
+- Staff can only have one primary supervisor per company
+- Supervisor must be in same or parent organizational unit
+- Staff cannot be their own supervisor (direct or indirect)
+- Supervisor chain cannot exceed 15 levels
+- Terminated staff cannot have active assignments
 
-Please refer to [ARCHITECTURE.md](ARCHITECTURE.md) for detailed architectural guidelines.
+### Transfer Rules
+- Transfer requires approval from authorized users
+- Transfer effective dates cannot be retroactive beyond 30 days
+- Pending transfer blocks new transfers for same staff
+- Transfer approval requires authorized approver at source and destination
 
-### Key Rules:
-1. **Packages must be framework-agnostic** - No Laravel, Symfony, or framework-specific code
-2. **Packages define persistence needs via Contracts** - No migrations or models in packages
-3. **All dependencies must be interfaces** - Use dependency injection
-4. **Modern PHP 8.3+ standards** - Use latest language features
-5. **Consult NEXUS_PACKAGES_REFERENCE.md** - Avoid reimplementing existing functionality
+## Multi-Tenancy
 
-### Creating a New Package
+The package supports multi-tenancy via tenant context injection. All operations are automatically scoped to the current tenant when integrated with the `Nexus\Tenant` package.
 
-1. Create `packages/NewPackage/` directory
-2. Run `composer init` (require `"php": "^8.3"`)
-3. Define PSR-4 autoloader: `"Nexus\\NewPackage\\": "src/"`
-4. Create `src/Contracts/`, `src/Services/`, `src/Exceptions/`
-5. Write comprehensive `README.md` with usage examples
-6. Add MIT `LICENSE` file
-7. Update root `composer.json` repositories array
+## Performance
 
-## 📄 License
+- Organizational chart generation: < 2 seconds for 10,000 staff
+- Staff search and filtering: < 500ms
+- Hierarchical queries (ancestors/descendants): < 100ms
+- Support up to 100,000 staff records per company
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## Security
 
-## 🔗 Links
+- Tenant isolation enforced at repository level
+- Role-based access control for organizational management operations
+- Field-level security for sensitive staff information
+- Audit trail for all organizational changes
+- Data encryption at rest and in transit
 
-- **Package Reference Guide**: [docs/NEXUS_PACKAGES_REFERENCE.md](docs/NEXUS_PACKAGES_REFERENCE.md)
-- **Architecture Documentation**: [ARCHITECTURE.md](ARCHITECTURE.md)
-- **Implementation Summaries**: `docs/*_IMPLEMENTATION_SUMMARY.md`
+## Requirements
 
----
+- PHP 8.3 or higher
+- No framework dependencies (framework-agnostic)
 
-**Nexus** - Building the future of modular ERP systems with framework-agnostic PHP packages.
+## License
+
+MIT License. See LICENSE file for details.
+
+## Documentation
+
+### Quick Links
+- 📘 [Getting Started Guide](docs/getting-started.md) - Comprehensive setup and usage tutorial
+- 📚 [API Reference](docs/api-reference.md) - Complete interface and service documentation
+- 🔧 [Integration Guide](docs/integration-guide.md) - Laravel and Symfony integration examples
+- 💡 [Basic Examples](docs/examples/basic-usage.php) - Company, office, department setup examples
+- 🚀 [Advanced Examples](docs/examples/advanced-usage.php) - Hierarchies, matrix organizations, transfer workflows
+
+### Package Documentation
+- 📋 [Requirements](REQUIREMENTS.md) - Detailed requirements specifications (474 requirements)
+- 📊 [Implementation Summary](IMPLEMENTATION_SUMMARY.md) - Development progress and metrics
+- ✅ [Test Suite Summary](TEST_SUITE_SUMMARY.md) - Test coverage and strategy (95 tests planned)
+- 💰 [Valuation Matrix](VALUATION_MATRIX.md) - Package valuation and ROI analysis ($120K)
+
+### Additional Resources
+- 🏗️ [Architecture Guidelines](../../ARCHITECTURE.md) - Nexus architecture principles
+- 📖 [Package Reference](../../docs/NEXUS_PACKAGES_REFERENCE.md) - All Nexus packages overview
+
+## Integration with Other Packages
+
+This package integrates with:
+- **Nexus\Tenant** - Multi-tenancy context
+- **Nexus\Identity** - Authorization and role management
+- **Nexus\AuditLogger** - Organizational change tracking
+- **Nexus\Monitoring** - Performance metrics and health checks
+- **Nexus\Hrm** - Human resources management
+- **Nexus\Payroll** - Payroll processing (staff assignment data)
+- **Nexus\Finance** - Cost center and budget management
+
+## Contributing
+
+This package is part of the Nexus monorepo. Please refer to the main repository for contribution guidelines.
